@@ -1,0 +1,23 @@
+{
+  "name": "com.orbitworksstudios.polyforge",
+  "version": "1.0.0",
+  "displayName": "PolyForge",
+  "description": "A Unity editor tool to combine multiple meshes into a single mesh. \n\nIn the Menu Bar, go to OrbitWorks STUDIOS → PolyForge.",
+  "unity": "2026.2",
+  "dependencies": {
+    "com.unity.formats.fbx": "5.0.0"
+  },
+  "keywords": [
+    "utility",
+    "mesh",
+    "editor",
+    "tool",
+    "unity"
+  ],
+  "author": {
+    "name": "Saad Zia Khan",
+    "email": "orbitworksstudios@gmail.com",
+    "url": "https://github.com/meshman13"
+  },
+  "unityRelease": "6f2"
+}
