@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using System.Reflection;
 
 public class PolyForgeEditor : EditorWindow
 {
@@ -30,8 +31,16 @@ public class PolyForgeEditor : EditorWindow
         public void SavePreferences()
         {
             EditorPrefs.SetString("MeshName", _polyforgeEditor._meshName);
-            EditorPrefs.SetString("MeshMaterial", _polyforgeEditor._meshMaterial ? AssetDatabase.GetAssetPath(_polyforgeEditor._meshMaterial) : "");
+
+            EditorPrefs.SetString(
+                "MeshMaterial",
+                _polyforgeEditor._meshMaterial
+                    ? AssetDatabase.GetAssetPath(_polyforgeEditor._meshMaterial)
+                    : ""
+            );
+
             EditorPrefs.SetString("MeshPath", _polyforgeEditor.meshPath);
+
 
             EditorPrefs.SetBool("DisableOriginals", _polyforgeEditor._disableOriginals);
             EditorPrefs.SetBool("GeneratePrefab", _polyforgeEditor._generatePrefab);
@@ -42,8 +51,10 @@ public class PolyForgeEditor : EditorWindow
             EditorPrefs.SetBool("RecalculateTangents", _polyforgeEditor._recalculateTangents);
             EditorPrefs.SetBool("GenerateLightmapUVs", _polyforgeEditor._generateLightmapUVs);
 
+
             EditorPrefs.SetString("PrefabPath", _polyforgeEditor.prefabPath);
             EditorPrefs.SetString("FBXPath", _polyforgeEditor.fbxPath);
+
 
             EditorPrefs.SetInt("FBXFormat", (int)_polyforgeEditor._fbxFormat);
             EditorPrefs.SetInt("VertexLimitBit", (int)_polyforgeEditor._vertexLimitBit);
@@ -53,29 +64,103 @@ public class PolyForgeEditor : EditorWindow
         }
         public void LoadPreferences()
         {
-            _polyforgeEditor._meshName = EditorPrefs.HasKey("MeshName") ? EditorPrefs.GetString("MeshName") : _polyforgeEditor._meshName;
+            _polyforgeEditor._meshName =
+                EditorPrefs.HasKey("MeshName")
+                    ? EditorPrefs.GetString("MeshName")
+                    : _polyforgeEditor._meshName;
 
-            _polyforgeEditor._meshMaterial = EditorPrefs.HasKey("MeshMaterial") && !string.IsNullOrEmpty(EditorPrefs.GetString("MeshMaterial")) ? AssetDatabase.LoadAssetAtPath<Material>(EditorPrefs.GetString("MeshMaterial")) : _polyforgeEditor._meshMaterial;
 
-            _polyforgeEditor.meshPath = EditorPrefs.HasKey("MeshPath") ? EditorPrefs.GetString("MeshPath") : _polyforgeEditor.meshPath;
+            _polyforgeEditor._meshMaterial =
+                EditorPrefs.HasKey("MeshMaterial") &&
+                !string.IsNullOrEmpty(EditorPrefs.GetString("MeshMaterial"))
+                    ? AssetDatabase.LoadAssetAtPath<Material>(
+                        EditorPrefs.GetString("MeshMaterial")
+                    )
+                    : _polyforgeEditor._meshMaterial;
 
-            _polyforgeEditor._disableOriginals = EditorPrefs.HasKey("DisableOriginals") ? EditorPrefs.GetBool("DisableOriginals") : _polyforgeEditor._disableOriginals;
-            _polyforgeEditor._generatePrefab = EditorPrefs.HasKey("GeneratePrefab") ? EditorPrefs.GetBool("GeneratePrefab") : _polyforgeEditor._generatePrefab;
-            _polyforgeEditor._generateFBX = EditorPrefs.HasKey("GenerateFBX") ? EditorPrefs.GetBool("GenerateFBX") : _polyforgeEditor._generateFBX;
-            _polyforgeEditor._embedTextures = EditorPrefs.HasKey("EmbedTextures") ? EditorPrefs.GetBool("EmbedTextures") : true;
-            _polyforgeEditor._flipNormals = EditorPrefs.HasKey("FlipNormals") ? EditorPrefs.GetBool("FlipNormals") : _polyforgeEditor._flipNormals;
-            _polyforgeEditor._recalculateNormals = EditorPrefs.HasKey("RecalculateNormals") ? EditorPrefs.GetBool("RecalculateNormals") : _polyforgeEditor._recalculateNormals;
-            _polyforgeEditor._recalculateTangents = EditorPrefs.HasKey("RecalculateTangents") ? EditorPrefs.GetBool("RecalculateTangents") : _polyforgeEditor._recalculateTangents;
-            _polyforgeEditor._generateLightmapUVs = EditorPrefs.HasKey("GenerateLightmapUVs") ? EditorPrefs.GetBool("GenerateLightmapUVs") : _polyforgeEditor._generateLightmapUVs;
 
-            _polyforgeEditor.prefabPath = EditorPrefs.HasKey("PrefabPath") ? EditorPrefs.GetString("PrefabPath") : _polyforgeEditor.prefabPath;
-            _polyforgeEditor.fbxPath = EditorPrefs.HasKey("FBXPath") ? EditorPrefs.GetString("FBXPath") : _polyforgeEditor.fbxPath;
+            _polyforgeEditor.meshPath =
+                EditorPrefs.HasKey("MeshPath")
+                    ? EditorPrefs.GetString("MeshPath")
+                    : _polyforgeEditor.meshPath;
 
-            _polyforgeEditor._fbxFormat = EditorPrefs.HasKey("FBXFormat") ? (FbxFormat)EditorPrefs.GetInt("FBXFormat") : FbxFormat.Binary;
-            _polyforgeEditor._vertexLimitBit = EditorPrefs.HasKey("VertexLimitBit") ? (VertexLimitBit)EditorPrefs.GetInt("VertexLimitBit") : _polyforgeEditor._vertexLimitBit;
-            _polyforgeEditor._materialType = EditorPrefs.HasKey("MaterialType") ? (MaterialType)EditorPrefs.GetInt("MaterialType") : _polyforgeEditor._materialType;
-            _polyforgeEditor._colliderType = EditorPrefs.HasKey("ColliderType") ? (ColliderType)EditorPrefs.GetInt("ColliderType") : _polyforgeEditor._colliderType;
-            _polyforgeEditor._pivotPosition = EditorPrefs.HasKey("PivotPosition") ? (PivotPosition)EditorPrefs.GetInt("PivotPosition") : _polyforgeEditor._pivotPosition;
+
+            _polyforgeEditor._disableOriginals =
+                EditorPrefs.HasKey("DisableOriginals")
+                    ? EditorPrefs.GetBool("DisableOriginals")
+                    : _polyforgeEditor._disableOriginals;
+
+            _polyforgeEditor._generatePrefab =
+                EditorPrefs.HasKey("GeneratePrefab")
+                    ? EditorPrefs.GetBool("GeneratePrefab")
+                    : _polyforgeEditor._generatePrefab;
+
+            _polyforgeEditor._generateFBX =
+                EditorPrefs.HasKey("GenerateFBX")
+                    ? EditorPrefs.GetBool("GenerateFBX")
+                    : _polyforgeEditor._generateFBX;
+
+            _polyforgeEditor._embedTextures =
+                EditorPrefs.HasKey("EmbedTextures")
+                    ? EditorPrefs.GetBool("EmbedTextures")
+                    : true;
+
+            _polyforgeEditor._flipNormals =
+                EditorPrefs.HasKey("FlipNormals")
+                    ? EditorPrefs.GetBool("FlipNormals")
+                    : _polyforgeEditor._flipNormals;
+
+            _polyforgeEditor._recalculateNormals =
+                EditorPrefs.HasKey("RecalculateNormals")
+                    ? EditorPrefs.GetBool("RecalculateNormals")
+                    : _polyforgeEditor._recalculateNormals;
+
+            _polyforgeEditor._recalculateTangents =
+                EditorPrefs.HasKey("RecalculateTangents")
+                    ? EditorPrefs.GetBool("RecalculateTangents")
+                    : _polyforgeEditor._recalculateTangents;
+
+            _polyforgeEditor._generateLightmapUVs =
+                EditorPrefs.HasKey("GenerateLightmapUVs")
+                    ? EditorPrefs.GetBool("GenerateLightmapUVs")
+                    : _polyforgeEditor._generateLightmapUVs;
+
+
+            _polyforgeEditor.prefabPath =
+                EditorPrefs.HasKey("PrefabPath")
+                    ? EditorPrefs.GetString("PrefabPath")
+                    : _polyforgeEditor.prefabPath;
+
+            _polyforgeEditor.fbxPath =
+                EditorPrefs.HasKey("FBXPath")
+                    ? EditorPrefs.GetString("FBXPath")
+                    : _polyforgeEditor.fbxPath;
+
+
+            _polyforgeEditor._fbxFormat =
+                EditorPrefs.HasKey("FBXFormat")
+                    ? (FbxFormat)EditorPrefs.GetInt("FBXFormat")
+                    : FbxFormat.Binary;
+
+            _polyforgeEditor._vertexLimitBit =
+                EditorPrefs.HasKey("VertexLimitBit")
+                    ? (VertexLimitBit)EditorPrefs.GetInt("VertexLimitBit")
+                    : _polyforgeEditor._vertexLimitBit;
+
+            _polyforgeEditor._materialType =
+                EditorPrefs.HasKey("MaterialType")
+                    ? (MaterialType)EditorPrefs.GetInt("MaterialType")
+                    : _polyforgeEditor._materialType;
+
+            _polyforgeEditor._colliderType =
+                EditorPrefs.HasKey("ColliderType")
+                    ? (ColliderType)EditorPrefs.GetInt("ColliderType")
+                    : _polyforgeEditor._colliderType;
+
+            _polyforgeEditor._pivotPosition =
+                EditorPrefs.HasKey("PivotPosition")
+                    ? (PivotPosition)EditorPrefs.GetInt("PivotPosition")
+                    : _polyforgeEditor._pivotPosition;
         }
 
         public void ResetFields()
@@ -534,7 +619,8 @@ public class PolyForgeEditor : EditorWindow
                 _meshes = new GameObject[0];
             }
 
-            if (_polyforgeEditor._pivotPosition == PivotPosition.SourceObject && _polyforgeEditor._selectedSourceIndex == -1 && _meshes.Length > 0)
+            if (_polyforgeEditor._pivotPosition == PivotPosition.SourceObject
+            && _polyforgeEditor._selectedSourceIndex == -1 && _meshes.Length > 0)
             {
                 _polyforgeEditor._selectedSourceIndex = 0;
             }
@@ -565,10 +651,12 @@ public class PolyForgeEditor : EditorWindow
                 };
 
                 GUI.Label(outerRect, "Drag & Drop GameObjects Here", style);
+
                 return;
             }
 
-            Rect scrollRect = new Rect(
+            Rect scrollRect = new Rect
+            (
                 outerRect.x + padding,
                 outerRect.y + padding,
                 outerRect.width - padding * 2,
@@ -587,7 +675,8 @@ public class PolyForgeEditor : EditorWindow
 
             Rect viewRect = new Rect(0, 0, actualContentWidth, contentHeight);
 
-            _polyforgeEditor._meshScroll = GUI.BeginScrollView(
+            _polyforgeEditor._meshScroll = GUI.BeginScrollView
+            (
                 scrollRect,
                 _polyforgeEditor._meshScroll,
                 viewRect,
@@ -620,7 +709,12 @@ public class PolyForgeEditor : EditorWindow
                     alignment = TextAnchor.MiddleCenter
                 };
 
-                GUI.Label(labelRect, _meshes[i].name, dragLabelStyle);
+                GUI.Label
+                (
+                    labelRect,
+                    _meshes[i].name,
+                    dragLabelStyle
+                );
 
                 RemoveMeshButton(boxRect, ref i, ref count);
 
@@ -639,7 +733,13 @@ public class PolyForgeEditor : EditorWindow
 
                 float flipButtonX = pivotVisible ? baseX + buttonSize + spacingBetweenButtons : baseX;
 
-                SelectFlipNormalsButton(new Rect(flipButtonX, baseY, 16, 16), i);
+                SelectFlipNormalsButton(new Rect
+                (
+                    flipButtonX,
+                    baseY,
+                    16,
+                    16
+                ), i);
             }
 
             GUI.EndScrollView();
@@ -707,7 +807,14 @@ public class PolyForgeEditor : EditorWindow
         }
         public void SelectMeshPivotButton(Rect boxRect, int i)
         {
-            Rect rect = new Rect(boxRect.xMin + 4, boxRect.yMax - 20, 16, 16);
+            Rect rect = new Rect
+            (
+                boxRect.xMin + 4,
+                boxRect.yMax - 20,
+                16,
+                16
+            );
+
             Color previousColor = GUI.color;
 
             bool isSelected = _polyforgeEditor._selectedSourceIndex == i;
@@ -770,7 +877,8 @@ public class PolyForgeEditor : EditorWindow
             float buttonHeight = 22;
             float padding = 6;
 
-            Rect rect = new Rect(
+            Rect rect = new Rect
+            (
                 outerRect.x + padding,
                 outerRect.yMax - buttonHeight - padding,
                 outerRect.width - padding * 2,
@@ -814,6 +922,7 @@ public class PolyForgeEditor : EditorWindow
 
                 _polyforgeEditor.CombineMesh();
             }
+
             EditorGUI.EndDisabledGroup();
 
             GUILayout.Space(spacing);
@@ -1010,6 +1119,7 @@ public class PolyForgeEditor : EditorWindow
                     {
                         continue;
                     }
+
                     string current = parent + "/" + parts[i];
 
                     if (!AssetDatabase.IsValidFolder(current))
@@ -1592,7 +1702,12 @@ public class PolyForgeEditor : EditorWindow
         }
 
         meshPath = helpers.ValidFolder(meshPath, "Assets/Meshes/");
-        string assetPath = helpers.GetUniqueAssetPath(mesh.name, meshPath, ".asset");
+        string assetPath = helpers.GetUniqueAssetPath
+        (
+            mesh.name,
+            meshPath,
+            ".asset"
+        );
 
         AssetDatabase.CreateAsset(mesh, assetPath);
         AssetDatabase.SaveAssets();
@@ -1615,7 +1730,12 @@ public class PolyForgeEditor : EditorWindow
 
         string path = folder + gameObject.name + ".prefab";
 
-        GameObject prefab = PrefabUtility.SaveAsPrefabAssetAndConnect(gameObject, path, InteractionMode.UserAction);
+        GameObject prefab = PrefabUtility.SaveAsPrefabAssetAndConnect
+        (
+            gameObject,
+            path,
+            InteractionMode.UserAction
+        );
 
         if (prefab)
         {
@@ -1647,12 +1767,50 @@ public class PolyForgeEditor : EditorWindow
 
         if (!helpers.HasFBXExporter())
         {
-            Debug.LogWarning("FBX export skipped: FBX Exporter package not installed.");
+            Debug.LogWarning("FBX Export skipped: FBX Exporter not installed.");
             return;
         }
 
         try
         {
+            Type exporterType = Type.GetType(
+                "UnityEditor.Formats.Fbx.Exporter.ModelExporter, Unity.Formats.Fbx.Editor"
+            );
+
+            Type optionsType = Type.GetType(
+                "UnityEditor.Formats.Fbx.Exporter.ExportModelOptions, Unity.Formats.Fbx.Editor"
+            );
+
+            Type formatType = Type.GetType(
+                "UnityEditor.Formats.Fbx.Exporter.ExportFormat, Unity.Formats.Fbx.Editor"
+            );
+
+            if (exporterType == null || optionsType == null)
+            {
+                Debug.LogWarning("FBX Exporter types not found.");
+                return;
+            }
+
+            object options = Activator.CreateInstance(optionsType);
+
+            FieldInfo embedField = optionsType.GetField("EmbedTextures");
+            FieldInfo formatField = optionsType.GetField("ExportFormat");
+
+            if (embedField != null)
+            {
+                embedField.SetValue(options, _embedTextures);
+            }
+
+            if (formatField != null && formatType != null)
+            {
+                object formatValue = Enum.Parse(
+                    formatType,
+                    _fbxFormat == FbxFormat.Binary ? "Binary" : "ASCII"
+                );
+
+                formatField.SetValue(options, formatValue);
+            }
+
             string folder = fbxPath.Replace("\\", "/");
 
             if (folder.StartsWith("Assets"))
@@ -1667,21 +1825,18 @@ public class PolyForgeEditor : EditorWindow
 
             string path = Path.Combine(folder, gameObject.name + ".fbx");
 
-            UnityEditor.Formats.Fbx.Exporter.ExportModelOptions exportModelOptions =
-                new UnityEditor.Formats.Fbx.Exporter.ExportModelOptions
-                {
-                    ExportFormat = _fbxFormat == FbxFormat.Binary
-                        ? UnityEditor.Formats.Fbx.Exporter.ExportFormat.Binary
-                        : UnityEditor.Formats.Fbx.Exporter.ExportFormat.ASCII,
-
-                    EmbedTextures = _embedTextures
-                };
-
-            UnityEditor.Formats.Fbx.Exporter.ModelExporter.ExportObject(
-                path,
-                gameObject,
-                exportModelOptions
+            MethodInfo exportMethod = exporterType.GetMethod(
+                "ExportObject",
+                new Type[] { typeof(string), typeof(GameObject), optionsType }
             );
+
+            if (exportMethod == null)
+            {
+                Debug.LogWarning("FBX Export method not found.");
+                return;
+            }
+
+            exportMethod.Invoke(null, new object[] { path, gameObject, options });
 
             AssetDatabase.Refresh();
         }
