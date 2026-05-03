@@ -1,8 +1,8 @@
 {
   "name": "com.orbitworksstudios.polyforge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "PolyForge",
-  "description": "A Unity editor tool to combine multiple meshes into a single mesh. \n\nIn the Menu Bar, go to OrbitWorks STUDIOS → PolyForge.",
+  "description": "A Unity editor tool to combine multiple meshes into a single mesh. \n\nIn the Menu Bar, go to OrbitWorks STUDIOS then select PolyForge.",
   "unity": "2026.2",
   "dependencies": {
     "com.unity.formats.fbx": "5.0.0"
