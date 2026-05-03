@@ -41,7 +41,7 @@
 
 ### Installation via Git URL
 
-1. Copy the Git URL of the repository.
+1. Copy the Git URL.
 2. Open your Unity project and go to **Package Manager**.
 3. Click the **+** button and select **“Add package from Git URL…”**.
 4. Paste the Git URL and click **Install**.
