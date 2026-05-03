@@ -6,7 +6,7 @@
 * meshes into a single mesh.
 * 
 * @copyright (c) 2026
-* @author (OrbitWorks Studios ~ Saad Zia Khan)
+* @author (Saad Zia Khan ~ OrbitWorks STUDIOS)
 *
 ***************************************************************************/
 using System;
@@ -15,9 +15,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-#if FBX_EXPORTER_PRESENT
-using UnityEditor.Formats.Fbx.Exporter;
-#endif
 
 public class PolyForgeEditor : EditorWindow
 {
@@ -39,6 +36,7 @@ public class PolyForgeEditor : EditorWindow
             EditorPrefs.SetBool("DisableOriginals", _polyforgeEditor._disableOriginals);
             EditorPrefs.SetBool("GeneratePrefab", _polyforgeEditor._generatePrefab);
             EditorPrefs.SetBool("GenerateFBX", _polyforgeEditor._generateFBX);
+            EditorPrefs.SetBool("EmbedTextures", _polyforgeEditor._embedTextures);
             EditorPrefs.SetBool("FlipNormals", _polyforgeEditor._flipNormals);
             EditorPrefs.SetBool("RecalculateNormals", _polyforgeEditor._recalculateNormals);
             EditorPrefs.SetBool("RecalculateTangents", _polyforgeEditor._recalculateTangents);
@@ -47,6 +45,7 @@ public class PolyForgeEditor : EditorWindow
             EditorPrefs.SetString("PrefabPath", _polyforgeEditor.prefabPath);
             EditorPrefs.SetString("FBXPath", _polyforgeEditor.fbxPath);
 
+            EditorPrefs.SetInt("FBXFormat", (int)_polyforgeEditor._fbxFormat);
             EditorPrefs.SetInt("VertexLimitBit", (int)_polyforgeEditor._vertexLimitBit);
             EditorPrefs.SetInt("MaterialType", (int)_polyforgeEditor._materialType);
             EditorPrefs.SetInt("ColliderType", (int)_polyforgeEditor._colliderType);
@@ -63,6 +62,7 @@ public class PolyForgeEditor : EditorWindow
             _polyforgeEditor._disableOriginals = EditorPrefs.HasKey("DisableOriginals") ? EditorPrefs.GetBool("DisableOriginals") : _polyforgeEditor._disableOriginals;
             _polyforgeEditor._generatePrefab = EditorPrefs.HasKey("GeneratePrefab") ? EditorPrefs.GetBool("GeneratePrefab") : _polyforgeEditor._generatePrefab;
             _polyforgeEditor._generateFBX = EditorPrefs.HasKey("GenerateFBX") ? EditorPrefs.GetBool("GenerateFBX") : _polyforgeEditor._generateFBX;
+            _polyforgeEditor._embedTextures = EditorPrefs.HasKey("EmbedTextures") ? EditorPrefs.GetBool("EmbedTextures") : true;
             _polyforgeEditor._flipNormals = EditorPrefs.HasKey("FlipNormals") ? EditorPrefs.GetBool("FlipNormals") : _polyforgeEditor._flipNormals;
             _polyforgeEditor._recalculateNormals = EditorPrefs.HasKey("RecalculateNormals") ? EditorPrefs.GetBool("RecalculateNormals") : _polyforgeEditor._recalculateNormals;
             _polyforgeEditor._recalculateTangents = EditorPrefs.HasKey("RecalculateTangents") ? EditorPrefs.GetBool("RecalculateTangents") : _polyforgeEditor._recalculateTangents;
@@ -71,6 +71,7 @@ public class PolyForgeEditor : EditorWindow
             _polyforgeEditor.prefabPath = EditorPrefs.HasKey("PrefabPath") ? EditorPrefs.GetString("PrefabPath") : _polyforgeEditor.prefabPath;
             _polyforgeEditor.fbxPath = EditorPrefs.HasKey("FBXPath") ? EditorPrefs.GetString("FBXPath") : _polyforgeEditor.fbxPath;
 
+            _polyforgeEditor._fbxFormat = EditorPrefs.HasKey("FBXFormat") ? (FbxFormat)EditorPrefs.GetInt("FBXFormat") : FbxFormat.Binary;
             _polyforgeEditor._vertexLimitBit = EditorPrefs.HasKey("VertexLimitBit") ? (VertexLimitBit)EditorPrefs.GetInt("VertexLimitBit") : _polyforgeEditor._vertexLimitBit;
             _polyforgeEditor._materialType = EditorPrefs.HasKey("MaterialType") ? (MaterialType)EditorPrefs.GetInt("MaterialType") : _polyforgeEditor._materialType;
             _polyforgeEditor._colliderType = EditorPrefs.HasKey("ColliderType") ? (ColliderType)EditorPrefs.GetInt("ColliderType") : _polyforgeEditor._colliderType;
@@ -92,15 +93,16 @@ public class PolyForgeEditor : EditorWindow
             _polyforgeEditor._generateFBX = false;
             _polyforgeEditor._isCombining = false;
             _polyforgeEditor._flipNormals = false;
-            _polyforgeEditor._recalculateNormals = true;
-            _polyforgeEditor._recalculateTangents = true;
-            _polyforgeEditor._generateLightmapUVs = true;
+            _polyforgeEditor._recalculateNormals = false;
+            _polyforgeEditor._recalculateTangents = false;
+            _polyforgeEditor._generateLightmapUVs = false;
 
             _polyforgeEditor._vertexLimitBit = VertexLimitBit._16Bit;
             _polyforgeEditor._materialType = MaterialType.Single;
-            _polyforgeEditor._colliderType = ColliderType.MeshCollider;
+            _polyforgeEditor._colliderType = ColliderType.None;
             _polyforgeEditor._pivotPosition = PivotPosition.Default;
 
+            _polyforgeEditor.prefabPath = "Assets/Prefabs/";
             _polyforgeEditor.meshPath = "Assets/Meshes/";
             _polyforgeEditor.fbxPath = "Assets/FBX/";
 
@@ -145,15 +147,47 @@ public class PolyForgeEditor : EditorWindow
         }
         public void DrawGenerateFBXField()
         {
+            bool hasFBX = _polyforgeEditor.helpers.HasFBXExporter();
+
+            EditorGUI.BeginDisabledGroup(!hasFBX);
+
             bool generate = EditorGUILayout.Toggle(
-                new GUIContent("Generate FBX", "Generate an FBX for the combined mesh"),
+                new GUIContent("Generate FBX", hasFBX ? "Generate an FBX for the combined mesh" : "FBX Exporter package is not installed"),
                 _polyforgeEditor._generateFBX
             );
 
-            if (generate != _polyforgeEditor._generateFBX)
+            if (_polyforgeEditor._generateFBX)
+            {
+                EditorGUI.indentLevel++;
+
+                _polyforgeEditor._embedTextures = EditorGUILayout.Toggle(
+                    new GUIContent("Embed Textures", "Embeds textures inside the FBX file"),
+                    _polyforgeEditor._embedTextures
+                );
+
+                _polyforgeEditor._fbxFormat = (FbxFormat)EditorGUILayout.EnumPopup(
+                    new GUIContent("FBX Format", "ASCII = readable, Binary = optimized"),
+                    _polyforgeEditor._fbxFormat
+                );
+
+                EditorGUI.indentLevel--;
+            }
+
+            if (!hasFBX)
+            {
+                _polyforgeEditor._generateFBX = false;
+            }
+            else if (generate != _polyforgeEditor._generateFBX)
             {
                 _polyforgeEditor._generateFBX = generate;
                 _polyforgeEditor.windowPreferences.SavePreferences();
+            }
+
+            EditorGUI.EndDisabledGroup();
+
+            if (!hasFBX)
+            {
+                EditorGUILayout.HelpBox("FBX Exporter package is not installed. Install it from Package Manager to enable FBX export.", MessageType.Info);
             }
         }
         public void DrawFlipNormalsField()
@@ -288,6 +322,12 @@ public class PolyForgeEditor : EditorWindow
 
             if (path != _polyforgeEditor.prefabPath)
             {
+                if (!path.StartsWith("Assets/"))
+                {
+                    Debug.LogWarning($"PolyForge: Invalid Prefab Path '{path}'. Resetting to default.");
+                    path = "Assets/Prefabs/";
+                }
+
                 _polyforgeEditor.prefabPath = path;
                 _polyforgeEditor.windowPreferences.SavePreferences();
             }
@@ -307,9 +347,14 @@ public class PolyForgeEditor : EditorWindow
                         selectedPath = "Assets" + selectedPath.Substring(Application.dataPath.Length);
                     }
 
+                    if (!selectedPath.StartsWith("Assets/"))
+                    {
+                        Debug.LogWarning($"PolyForge: Invalid Prefab Path '{selectedPath}'. Resetting to default.");
+                        selectedPath = "Assets/Prefabs/";
+                    }
+
                     _polyforgeEditor.prefabPath = selectedPath;
                     GUI.FocusControl(null);
-
                     _polyforgeEditor.windowPreferences.SavePreferences();
                 }
             }
@@ -376,6 +421,12 @@ public class PolyForgeEditor : EditorWindow
 
             if (path != _polyforgeEditor.meshPath)
             {
+                if (!path.StartsWith("Assets/"))
+                {
+                    Debug.LogWarning($"PolyForge: Invalid Mesh Path '{path}'. Resetting to default.");
+                    path = "Assets/Meshes/";
+                }
+
                 _polyforgeEditor.meshPath = path;
                 _polyforgeEditor.windowPreferences.SavePreferences();
             }
@@ -395,6 +446,12 @@ public class PolyForgeEditor : EditorWindow
                         selectedPath = "Assets" + selectedPath.Substring(Application.dataPath.Length);
                     }
 
+                    if (!selectedPath.StartsWith("Assets/"))
+                    {
+                        Debug.LogWarning($"PolyForge: Invalid Mesh Path '{selectedPath}'. Resetting to default.");
+                        selectedPath = "Assets/Meshes/";
+                    }
+
                     _polyforgeEditor.meshPath = selectedPath;
                     GUI.FocusControl(null);
                     _polyforgeEditor.windowPreferences.SavePreferences();
@@ -404,13 +461,12 @@ public class PolyForgeEditor : EditorWindow
             GUILayout.EndHorizontal();
         }
 
-
         public void DrawVertexLimitDropdown()
         {
             VertexLimitBit selected = (VertexLimitBit)EditorGUILayout.EnumPopup(
                 new GUIContent(
                     "Vertex Limit",
-                    "16-bit: supports up to 65535 vertices, 32-bit: supports more than 65535 vertices"
+                    "16-bit: supports up to 65535 vertices.\n32-bit: supports more than 65535 vertices"
                 ),
                 _polyforgeEditor._vertexLimitBit
             );
@@ -437,7 +493,10 @@ public class PolyForgeEditor : EditorWindow
         public void DrawColliderTypeDropdown()
         {
             ColliderType selected = (ColliderType)EditorGUILayout.EnumPopup(
-                new GUIContent("Collider Type", "Choose whether to use a single MeshCollider or copy colliders from source meshes"),
+                new GUIContent(
+                    "Collider Type",
+                    "None: No colliders.\nMeshCollider: Generate mesh collider.\nCopyColliders: Duplicate source colliders."
+                ),
                 _polyforgeEditor._colliderType
             );
 
@@ -671,9 +730,20 @@ public class PolyForgeEditor : EditorWindow
                 return;
             }
 
+            if (_meshes == null || i < 0 || i >= _meshes.Length)
+            {
+                return;
+            }
+
+            GameObject gameObject = _meshes[i];
+            if (!gameObject)
+            {
+                return;
+            }
+
             Color previousColor = GUI.color;
 
-            bool isSelected = _polyforgeEditor._flipNormalsObjects.Contains(_meshes[i]);
+            bool isSelected = _polyforgeEditor._flipNormalsObjects.Contains(gameObject);
 
             GUI.enabled = true;
             GUI.color = isSelected ? Color.green : Color.lightGray;
@@ -682,11 +752,11 @@ public class PolyForgeEditor : EditorWindow
             {
                 if (isSelected)
                 {
-                    _polyforgeEditor._flipNormalsObjects.Remove(_meshes[i]);
+                    _polyforgeEditor._flipNormalsObjects.Remove(gameObject);
                 }
                 else
                 {
-                    _polyforgeEditor._flipNormalsObjects.Add(_meshes[i]);
+                    _polyforgeEditor._flipNormalsObjects.Add(gameObject);
                 }
             }
 
@@ -738,7 +808,7 @@ public class PolyForgeEditor : EditorWindow
             GUILayout.BeginHorizontal();
 
             EditorGUI.BeginDisabledGroup(!canCombine);
-            if (GUILayout.Button("Combine", buttonStyle, GUILayout.Height(42)))
+            if (GUILayout.Button("Forge", buttonStyle, GUILayout.Height(42)))
             {
                 _polyforgeEditor._isCombining = true;
 
@@ -914,8 +984,58 @@ public class PolyForgeEditor : EditorWindow
             return transform.InverseTransformPoint(sourceObject.transform.position);
         }
 
+
+        public string ValidFolder(string path, string defaultPath)
+        {
+            path = path.Replace("\\", "/");
+
+            if (!path.StartsWith("Assets/"))
+            {
+                path = defaultPath;
+            }
+
+            if (!path.EndsWith("/"))
+            {
+                path += "/";
+            }
+
+            if (!AssetDatabase.IsValidFolder(path))
+            {
+                string parent = "Assets";
+                string[] parts = path.Replace("Assets/", "").Split('/');
+
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(parts[i]))
+                    {
+                        continue;
+                    }
+                    string current = parent + "/" + parts[i];
+
+                    if (!AssetDatabase.IsValidFolder(current))
+                    {
+                        AssetDatabase.CreateFolder(parent, parts[i]);
+                    }
+
+                    parent = current;
+                }
+            }
+
+            return path;
+        }
+
+        public bool HasFBXExporter()
+        {
+            return Type.GetType("UnityEditor.Formats.Fbx.Exporter.ModelExporter, Unity.Formats.Fbx.Editor") != null;
+        }
+
     }
 
+    private enum FbxFormat
+    {
+        ASCII,
+        Binary
+    }
     private enum VertexLimitBit
     {
         _16Bit,
@@ -928,6 +1048,7 @@ public class PolyForgeEditor : EditorWindow
     }
     private enum ColliderType
     {
+        None,
         MeshCollider,
         CopyColliders
     }
@@ -943,9 +1064,10 @@ public class PolyForgeEditor : EditorWindow
     public WindowInterface windowInterface;
     public Helpers helpers;
 
-    private bool _disableOriginals, _generatePrefab, _generateFBX, _flipNormals, _recalculateNormals, _recalculateTangents, _generateLightmapUVs;
+    private bool _disableOriginals, _generatePrefab, _generateFBX, _embedTextures, _flipNormals, _recalculateNormals, _recalculateTangents, _generateLightmapUVs;
     public string prefabPath, fbxPath, meshPath;
 
+    private FbxFormat _fbxFormat = FbxFormat.Binary;
     private VertexLimitBit _vertexLimitBit;
     private MaterialType _materialType;
     private ColliderType _colliderType;
@@ -966,8 +1088,8 @@ public class PolyForgeEditor : EditorWindow
     public static void Open()
     {
         PolyForgeEditor window = GetWindow<PolyForgeEditor>("PolyForge");
-        window.minSize = new Vector2(600, 850);
-        window.maxSize = new Vector2(600, 850);
+        window.minSize = new Vector2(600, 900);
+        window.maxSize = new Vector2(600, 900);
     }
 
     private void OnEnable()
@@ -1347,13 +1469,17 @@ public class PolyForgeEditor : EditorWindow
         mesh.vertices = vertices;
 
         mesh.RecalculateBounds();
-        mesh.RecalculateNormals();
 
         meshFilter.sharedMesh = mesh;
         transform.position += transform.TransformVector(localPivot);
     }
     private void GenerateColliders(GameObject combinedMesh)
     {
+        if (_colliderType == ColliderType.None)
+        {
+            return;
+        }
+
         if (_colliderType == ColliderType.MeshCollider)
         {
             MeshCollider meshCollider = combinedMesh.GetComponent<MeshCollider>();
@@ -1465,6 +1591,7 @@ public class PolyForgeEditor : EditorWindow
             AssetDatabase.CreateFolder("Assets", "Meshes");
         }
 
+        meshPath = helpers.ValidFolder(meshPath, "Assets/Meshes/");
         string assetPath = helpers.GetUniqueAssetPath(mesh.name, meshPath, ".asset");
 
         AssetDatabase.CreateAsset(mesh, assetPath);
@@ -1483,7 +1610,10 @@ public class PolyForgeEditor : EditorWindow
             AssetDatabase.CreateFolder("Assets", "Prefabs");
         }
 
-        string path = prefabPath + gameObject.name + ".prefab";
+        string folder = helpers.ValidFolder(prefabPath, "Assets/Prefabs/");
+        prefabPath = folder;
+
+        string path = folder + gameObject.name + ".prefab";
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAssetAndConnect(gameObject, path, InteractionMode.UserAction);
 
@@ -1515,20 +1645,49 @@ public class PolyForgeEditor : EditorWindow
             return;
         }
 
-#if FBX_EXPORTER_PRESENT
-        if (!AssetDatabase.IsValidFolder(fbxPath))
+        if (!helpers.HasFBXExporter())
         {
-            AssetDatabase.CreateFolder("Assets", "FBX");
+            Debug.LogWarning("FBX export skipped: FBX Exporter package not installed.");
+            return;
         }
 
-        string path = fbxPath + gameObject.name + ".fbx";
+        try
+        {
+            string folder = fbxPath.Replace("\\", "/");
 
-        ModelExporter.ExportObject(path, gameObject);
+            if (folder.StartsWith("Assets"))
+            {
+                folder = Application.dataPath.Replace("Assets", "") + folder;
+            }
 
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-#else
-        Debug.LogError("Mesh Combiner: To generate FBX, you need to install the FBX Exporter package from Package Manager.");
-#endif
+            if (!Directory.Exists(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            string path = Path.Combine(folder, gameObject.name + ".fbx");
+
+            UnityEditor.Formats.Fbx.Exporter.ExportModelOptions exportModelOptions =
+                new UnityEditor.Formats.Fbx.Exporter.ExportModelOptions
+                {
+                    ExportFormat = _fbxFormat == FbxFormat.Binary
+                        ? UnityEditor.Formats.Fbx.Exporter.ExportFormat.Binary
+                        : UnityEditor.Formats.Fbx.Exporter.ExportFormat.ASCII,
+
+                    EmbedTextures = _embedTextures
+                };
+
+            UnityEditor.Formats.Fbx.Exporter.ModelExporter.ExportObject(
+                path,
+                gameObject,
+                exportModelOptions
+            );
+
+            AssetDatabase.Refresh();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("FBX export failed: " + e.Message);
+        }
     }
 }
