@@ -59,7 +59,7 @@
 ## Usage
 
 1. In the Menu Bar, go to **OrbitWorks STUDIOS** then select **PolyForge**.
-2. Drag and drop your GameObjects.
+2. Drag and drop your **GameObjects**.
 3. Configure the settings.
 4. Click **Forge**.
 
