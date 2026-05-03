@@ -3,8 +3,8 @@
 **PolyForge** is a Unity Editor tool designed for game developers that allows you to combine multiple meshes into a single optimized mesh, helping reduce draw calls and improve performance in your scenes. It also provides options to handle common mesh tasks directly inside Unity, including fixing normals, adjusting pivots, managing colliders, and generating FBX files.
 
 <p align="center">
-  <img src="Preview/Light.png" width="256">
   <img src="Preview/Dark.png" width="256">
+  <img src="Preview/Light.png" width="256">
 </p>
 
 ## Table of Contents
