@@ -1194,6 +1194,7 @@ namespace OrbitWorksSTUDIOS.PolyForge
         private bool _isCombining;
         private int _selectedSourceIndex = -1;
         private Vector2 _meshScroll;
+        private Vector2 _windowScroll;
 
 
         [MenuItem("OrbitWorks STUDIOS/PolyForge")]
@@ -1226,12 +1227,14 @@ namespace OrbitWorksSTUDIOS.PolyForge
 
             float padding = 20f;
 
-            GUILayout.Label("OPTIONS", headerStyle, GUILayout.ExpandWidth(true));
-            GUILayout.Space(10);
+            _windowScroll = GUILayout.BeginScrollView(_windowScroll);
 
             GUILayout.BeginHorizontal();
             GUILayout.Space(padding);
             GUILayout.BeginVertical();
+
+            GUILayout.Label("OPTIONS", headerStyle, GUILayout.ExpandWidth(true));
+            GUILayout.Space(10);
 
             windowInterface.DrawDisableOriginalsField();
 
@@ -1283,6 +1286,8 @@ namespace OrbitWorksSTUDIOS.PolyForge
             GUILayout.EndVertical();
             GUILayout.Space(padding);
             GUILayout.EndHorizontal();
+
+            GUILayout.EndScrollView();
         }
 
         private void HandleMeshDragAndDrop(Rect dropArea)
@@ -1698,11 +1703,6 @@ namespace OrbitWorksSTUDIOS.PolyForge
 
         private void CreateMeshAsset(Mesh mesh)
         {
-            if (!AssetDatabase.IsValidFolder(meshPath))
-            {
-                AssetDatabase.CreateFolder("Assets", "Meshes");
-            }
-
             meshPath = helpers.ValidFolder(meshPath, "Assets/Meshes/");
             string assetPath = helpers.GetUniqueAssetPath
             (
@@ -1720,11 +1720,6 @@ namespace OrbitWorksSTUDIOS.PolyForge
             if (!generate)
             {
                 return;
-            }
-
-            if (!AssetDatabase.IsValidFolder(prefabPath))
-            {
-                AssetDatabase.CreateFolder("Assets", "Prefabs");
             }
 
             string folder = helpers.ValidFolder(prefabPath, "Assets/Prefabs/");
