@@ -67,7 +67,7 @@
 
 ## Requirements
 
-- **Supported Unity Versions:** 2018.1 and newer
+- **Supported Unity Versions:** 2020.1 and newer
 - **Required Packages:** Unity FBX Exporter (only required if using the **Generate FBX** feature)
 - **Render Pipeline Compatibility:** Built-in Render Pipeline, Universal Render Pipeline (URP), High Definition Render Pipeline (HDRP)
 
