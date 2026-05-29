@@ -1001,7 +1001,7 @@ namespace OrbitWorksSTUDIOS.PolyForge
             }
             public GameObject CreateGameObject(string name)
             {
-                GameObject gameObject = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+                GameObject gameObject = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
 
                 return gameObject;
             }
