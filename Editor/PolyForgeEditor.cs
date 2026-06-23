@@ -1197,7 +1197,7 @@ namespace OrbitWorksSTUDIOS.PolyForge
         private Vector2 _windowScroll;
 
 
-        [MenuItem("OrbitWorks STUDIOS/PolyForge")]
+        [MenuItem("Tools/OrbitWorks STUDIOS/PolyForge")]
         public static void Open()
         {
             PolyForgeEditor window = GetWindow<PolyForgeEditor>("PolyForge");
